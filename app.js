@@ -284,11 +284,20 @@
     return min < 1 ? "Updated just now." : "Updated " + min + (min === 1 ? " minute ago." : " minutes ago.");
   }
 
+  function renderPublicPrice(data) {
+    const known = typeof data.eth_price === "number";
+    byId("live-eth-price").textContent = known ? api().fmtMetric("money2", data.eth_price) : "Loading";
+    byId("live-freshness").className = "status-pill " + (known ? "status-live" : "status-warn");
+    byId("live-freshness").textContent = known ? agoText(data.updated_at).replace(".", "") : "Waiting For Price";
+    byId("live-helper-summary").textContent = "This is the real Ethereum price. Each AI starts trading it with a fake $10,000 after the contest.";
+  }
+
   function renderPublic(data) {
     const st = data.status || {};
     const banner = byId("demo-banner");
     byId("connection-label").textContent = STATUS_TEXT[st.status] || "Waiting To Start";
-    byId("connection-sub") && (byId("connection-sub").textContent = agoText(data.updated_at));
+    byId("connection-badge").className = "status-pill " + (st.status === "stopped" ? "status-off" : "status-live");
+    renderPublicPrice(data);
     banner.classList.remove("hidden");
     banner.textContent = data.headline + " " + agoText(data.updated_at);
     window.ArenaContestTab.renderContestProgress(st.contestants || [], st.events || [], { demo: false });

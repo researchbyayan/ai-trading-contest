@@ -81,7 +81,7 @@
     });
   }
 
-  function buildRoundTrack(currentRound, totalRounds, stateRaw) {
+  function buildRoundTrack(currentRound, totalRounds, stateRaw, roundStates) {
     const wrap = el("div", "round-track tabular-num");
     const total = Math.max(1, Number(totalRounds) || 6);
     const cur = Math.max(0, Number(currentRound) || 0);
@@ -89,7 +89,8 @@
     wrap.setAttribute("aria-label", "Round " + cur + " of " + total);
     for (let r = 1; r <= total; r += 1) {
       let cls = "round-pip";
-      if (low === "done" || r < cur) { cls += " round-pip-done"; }
+      if (roundStates && roundStates[r - 1] === "failed") { cls += " round-pip-fail"; }
+      else if (low === "done" || r < cur) { cls += " round-pip-done"; }
       else if (r === cur) {
         cls += (low === "failed" || low === "no valid entry") ? " round-pip-fail" : " round-pip-active";
       }
@@ -110,17 +111,18 @@
     const api = window.ArenaApi;
     const row = el("div", "contest-row-card");
     row.appendChild(api.makeEntityHead(item.logo || item.id, item.name || item.id, item.exact_model || item.model));
-    row.appendChild(buildRoundTrack(item.round, item.total_rounds || item.rounds || 6, item.state || item.status));
+    row.appendChild(buildRoundTrack(item.round, item.total_rounds || item.rounds || 6, item.state || item.status, item.round_states));
     const rawState = item.state || item.status || "Waiting";
     const pair = stateToneAndIcon(rawState);
     row.appendChild(makePill(api.formatStateLabel(rawState), pair[0], pair[1]));
     const meta = el("div", "contest-row-meta tabular-num");
     const scoreTxt = (item.best_train_calmar != null && isFinite(Number(item.best_train_calmar)))
-      ? ("Best Calmar: " + api.fmtMetric("num", item.best_train_calmar)) : "Best Calmar: N/A";
+      ? ("Best Training Score: " + api.fmtMetric("num", item.best_train_calmar)) : "No Score Yet";
     const elapsedTxt = (item.elapsed_seconds != null && isFinite(Number(item.elapsed_seconds)))
       ? (" | " + api.fmtMetric("elapsed", item.elapsed_seconds)) : "";
     meta.textContent = scoreTxt + elapsedTxt;
     row.appendChild(meta);
+    if (item.note) { row.appendChild(el("div", "contest-row-note", api.stripDashes(item.note))); }
     if (item.error) {
       row.appendChild(el("div", "contest-row-err", api.stripDashes(item.error)));
     }
@@ -147,7 +149,7 @@
       for (const item of list) {
         const tot = Math.max(1, Number(item.total_rounds || item.rounds || 6));
         const low = String(item.state || item.status || "").toLowerCase();
-        const cur = (low === "done" || low === "failed" || low === "no valid entry") ? tot : Math.min(tot, Number(item.round || 0));
+        const cur = (low === "done" || low === "failed" || low === "no valid entry") ? tot : Math.max(0, Math.min(tot, Number(item.round || 0)) - 1);
         doneRounds += cur;
         totalRounds += tot;
         rowsBox.appendChild(buildProgressRow(item));
@@ -157,7 +159,7 @@
       lbl.textContent = pct + "% complete (" + doneRounds + " of " + totalRounds + " rounds)";
     }
     const evList = Array.isArray(events) && events.length ? events : ["No contest events yet."];
-    for (const line of evList.slice(-12)) {
+    for (const line of evList.slice(-12).reverse()) {
       logEl.appendChild(el("li", "", window.ArenaApi.stripDashes(line)));
     }
   }
