@@ -275,24 +275,24 @@
   }
 
   function initDemoMode() {
+    // Public waiting page: real contest line-up, no results yet, no made-up numbers.
     state.demo = true;
     byId("demo-banner").classList.remove("hidden");
-    const link = byId("demo-toggle-link");
-    link.href = window.location.pathname;
-    link.textContent = "Exit Sample Data";
-    setConnectionState(false, "The first real contest is coming soon.");
-    byId("connection-label").textContent = "Sample Data";
-    ["reconnect-btn", "add-model-btn", "load-remote-models-btn", "start-contest-btn", "run-decider-btn"].forEach(function (id) { byId(id).disabled = true; });
-    const demo = window.ArenaDemo.getDemoData();
-    state.modelsData = demo.models;
-    state.resultsData = demo.results;
-    state.demoSampleCode = demo.sampleCode;
-    window.ArenaLiveTab.renderLiveTab(demo.live, { connected: false, demo: true });
-    window.ArenaLiveTab.updateFreshnessLabel(byId("live-freshness"), Date.now(), true);
-    window.ArenaContestTab.renderContestProgress(demo.contest.contestants, demo.contest.events, { demo: true });
-    window.ArenaContestTab.updateDeciderReplayBox(true, true, true);
-    window.ArenaResultsTab.renderYearByYear(demo.results, handleViewCode, true);
-    window.ArenaResultsTab.renderStrategiesTab(demo.results, handleViewCode, true);
+    setConnectionState(false, "Four AIs. Same prices. No internet access for any of them.");
+    byId("connection-label").textContent = "Waiting To Start";
+    const line = [
+      ["claude_agy", "Claude Opus 5.5", "claude", "claude-opus-5-5-high"],
+      ["gemini_cli", "Gemini", "gemini", "gemini-4-neon-xhigh"],
+      ["nvidia_qwen", "Qwen4 35B", "qwen", "qwen/qwen4-35b-a3b"],
+      ["nvidia_glm", "GLM 5.3 Flash", "zhipu", "z-ai/glm-5.3-flash"]
+    ].map(function (r) { return { id: r[0], name: r[1], logo: r[2], exact_model: r[3], round: 0, total_rounds: 6, state: "Waiting" }; });
+    window.ArenaLiveTab.renderLiveTab(null, { connected: true, demo: false });
+    window.ArenaContestTab.renderContestProgress(line, ["Training starts December 28, 2026 at 11:30 AM Central."], { demo: false });
+    window.ArenaResultsTab.renderYearByYear({ rankings: [] }, handleViewCode, false);
+    window.ArenaResultsTab.renderStrategiesTab({ rankings: [] }, handleViewCode, false);
+    setTabStateBox("live", "", "Live fake-money trading begins after the contest finishes.");
+    setTabStateBox("year-by-year", "", "No results yet. The AIs train on 2017 to 2021, then get tested on 2022 to 2026.");
+    setTabStateBox("strategies", "", "No strategies yet. Each AI writes its own once training starts.");
   }
 
   function bindFormEvents() {
