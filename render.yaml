@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: ai-arena
+    runtime: static
+    branch: gh-pages
+    buildCommand: mkdir -p public && cp -r *.html *.js *.css logos public/
+    staticPublishPath: ./public
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
