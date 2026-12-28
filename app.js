@@ -98,7 +98,7 @@
   function handleViewCode(cid, name) {
     byId("code-dialog-title").textContent = "Strategy: " + api().stripDashes(name);
     byId("code-dialog-meta").textContent = "Read-only strategy code.";
-    if (state.demo) { byId("strategy-code-block").textContent = state.demoSampleCode; byId("code-dialog").showModal(); return; }
+    if (state.demo) { byId("strategy-code-block").textContent = (state.publicCode && state.publicCode[cid]) || "The code appears here after the contest."; byId("code-dialog").showModal(); return; }
     api().contestCode(cid).then(function (data) {
       byId("strategy-code-block").textContent = ((data.entry || data).code) || "No code available.";
       byId("code-dialog").showModal();
@@ -274,6 +274,41 @@
     });
   }
 
+  // Results are published to the live-data branch from the PC that runs the contest.
+  const PUBLIC_DATA_URL = "https://raw.githubusercontent.com/researchbyayan/ai-trading-contest/live-data/data.json";
+  const PUBLIC_POLL_MS = 60000;
+  const STATUS_TEXT = { running: "Training Now", completed: "Contest Finished", stopped: "Paused" };
+
+  function agoText(iso) {
+    const min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    return min < 1 ? "Updated just now." : "Updated " + min + (min === 1 ? " minute ago." : " minutes ago.");
+  }
+
+  function renderPublic(data) {
+    const st = data.status || {};
+    const banner = byId("demo-banner");
+    byId("connection-label").textContent = STATUS_TEXT[st.status] || "Waiting To Start";
+    byId("connection-sub") && (byId("connection-sub").textContent = agoText(data.updated_at));
+    banner.classList.remove("hidden");
+    banner.textContent = data.headline + " " + agoText(data.updated_at);
+    window.ArenaContestTab.renderContestProgress(st.contestants || [], st.events || [], { demo: false });
+    state.publicCode = data.code || {};
+    if (data.results && (data.results.rankings || []).length) {
+      window.ArenaResultsTab.renderYearByYear(data.results, handleViewCode, false);
+      window.ArenaResultsTab.renderStrategiesTab(data.results, handleViewCode, false);
+      setTabStateBox("year-by-year", "", "");
+      setTabStateBox("strategies", "", "");
+    }
+  }
+
+  function refreshPublic() {
+    // The minute in the address skips old copies kept by the network.
+    return fetch(PUBLIC_DATA_URL + "?t=" + Math.floor(Date.now() / PUBLIC_POLL_MS), { cache: "no-store" })
+      .then(function (r) { if (!r.ok) { throw new Error("not published yet"); } return r.json(); })
+      .then(function (data) { state.publicData = data; renderPublic(data); })
+      .catch(function () { if (state.publicData) { renderPublic(state.publicData); } });
+  }
+
   function initDemoMode() {
     // Public waiting page: real contest line-up, no results yet, no made-up numbers.
     state.demo = true;
@@ -293,6 +328,8 @@
     setTabStateBox("live", "", "Live fake-money trading begins after the contest finishes.");
     setTabStateBox("year-by-year", "", "No results yet. The AIs train on 2017 to 2021, then get tested on 2022 to 2026.");
     setTabStateBox("strategies", "", "No strategies yet. Each AI writes its own once training starts.");
+    refreshPublic();
+    setInterval(refreshPublic, PUBLIC_POLL_MS);
   }
 
   function bindFormEvents() {
