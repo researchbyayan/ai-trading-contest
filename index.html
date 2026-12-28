@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AI Arena</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="hud.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%230b0a0c' stroke='%23d9a441' stroke-width='4'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%237fe3ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="public.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip To Main Content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1>AI Arena</h1>
+        <p class="tagline">Fake money. Past prices. No real trades.</p>
+      </div>
+      <div class="header-actions">
+        <span id="connection-badge" class="status-pill status-off" role="status" aria-live="polite">
+          <span class="status-icon" aria-hidden="true">[OFF]</span>
+          <span id="connection-label">Not Connected</span>
+        </span>
+        <button id="reconnect-btn" type="button" class="btn btn-secondary btn-small">Reconnect</button>
+        <a id="demo-toggle-link" class="btn btn-gold btn-small" href="?demo=1">Sample Data</a>
+      </div>
+    </div>
+    <p id="connection-help" class="header-help">Open the AI Arena shortcut on your PC.</p>
+  </header>
+
+  <nav class="tab-bar-shell" aria-label="Arena Sections">
+    <div class="tab-bar" role="tablist" aria-label="AI Arena Views">
+      <button id="tab-live" class="tab-btn" type="button" role="tab" aria-selected="true" aria-controls="panel-live" tabindex="0" data-tab="live">Live</button>
+      <button id="tab-contest" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-contest" tabindex="-1" data-tab="contest">Contest</button>
+      <button id="tab-year-by-year" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-year-by-year" tabindex="-1" data-tab="year-by-year">Year By Year</button>
+      <button id="tab-strategies" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-strategies" tabindex="-1" data-tab="strategies">Strategies</button>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container">
+    <div id="demo-banner" class="banner banner-sample hidden" role="status"><strong>Sample Numbers.</strong> The real contest has not run yet. Everything below is made up to show the design.</div>
+
+    <section id="panel-live" class="tab-panel" role="tabpanel" aria-labelledby="tab-live" tabindex="0">
+      <div id="live-state-box" class="state-box hidden" role="status" aria-live="polite"></div>
+
+      <div class="hud-card live-hero-card">
+        <div class="live-hero-grid">
+          <div class="ring-column">
+            <svg id="live-status-ring" class="status-ring-svg" viewBox="0 0 180 180" role="img" aria-label="Helper status and countdown to next check"></svg>
+          </div>
+          <div class="live-hero-details">
+            <div class="live-eyebrow">Live Paper Trading (Fake $10,000)</div>
+            <div class="eth-price-block">
+              <span class="eth-label">ETH-USD Price</span>
+              <span id="live-eth-price" class="eth-price-value tabular-num">N/A</span>
+            </div>
+            <div class="live-meta-row">
+              <span id="live-freshness" class="status-pill status-off">Not Updating</span>
+              <span id="live-caught-up" class="status-pill status-live hidden">Caught up after being offline</span>
+              <span id="live-sample-pill" class="status-pill status-warn hidden">Sample Data</span>
+            </div>
+            <p id="live-helper-summary" class="help-text">Connect to the local helper on your PC to track live fake balances.</p>
+          </div>
+        </div>
+      </div>
+
+      <section class="hud-card" aria-labelledby="live-cards-heading">
+        <h2 id="live-cards-heading">Active AI Portfolios</h2>
+        <div id="live-ai-cards" class="live-cards-grid"></div>
+      </section>
+
+      <section class="hud-card" aria-labelledby="live-chart-heading">
+        <div class="section-head">
+          <h2 id="live-chart-heading">Live Balance History</h2>
+          <span class="help-text">Updated every 15 minutes from closed public Coinbase candles.</span>
+        </div>
+        <div id="live-chart-readout" class="chart-readout tabular-num" aria-live="polite">No live chart data yet.</div>
+        <div class="chart-container">
+          <svg id="live-balance-chart" class="balance-chart" role="img" aria-label="Line chart of live fake account balances"></svg>
+        </div>
+        <div id="live-chart-legend" class="chart-legend" aria-label="Live Chart Legend"></div>
+        <details class="chart-fallback">
+          <summary>View Live Chart Data As Table</summary>
+          <div id="live-chart-table-wrap" class="table-wrap"></div>
+        </details>
+      </section>
+    </section>
+
+    <section id="panel-contest" class="tab-panel" role="tabpanel" aria-labelledby="tab-contest" tabindex="0" hidden>
+      <div id="contest-state-box" class="state-box hidden" role="status" aria-live="polite"></div>
+
+      <section class="hud-card" aria-labelledby="contest-heading">
+        <div class="section-head">
+          <h2 id="contest-heading">New Contest</h2>
+          <span id="contest-sample-pill" class="status-pill status-warn hidden">Sample Data</span>
+        </div>
+        <form id="contest-form" novalidate>
+          <fieldset class="contestant-fieldset">
+            <legend>Choose Contestants</legend>
+            <div id="contestants-picker" class="picker-grid"></div>
+          </fieldset>
+          <div class="contest-controls">
+            <div class="field field-compact">
+              <label for="contest-rounds">Rounds</label>
+              <input id="contest-rounds" name="rounds" type="number" min="1" max="20" value="6" required>
+            </div>
+            <div class="field field-medium">
+              <label for="contest-chatgpt-model">ChatGPT Model Name</label>
+              <input id="contest-chatgpt-model" name="chatgpt_model" type="text" value="gpt-6-luna" placeholder="gpt-6-luna">
+            </div>
+            <div class="button-row">
+              <button id="start-contest-btn" type="submit" class="btn btn-primary">Start Contest</button>
+              <button id="stop-contest-btn" type="button" class="btn btn-danger" disabled>Stop Contest</button>
+            </div>
+          </div>
+          <p id="contest-feedback" class="feedback-text" role="status" aria-live="polite"></p>
+        </form>
+
+        <div id="decider-replay-box" class="subsection hidden">
+          <div class="decider-bar">
+            <div>
+              <h3>Optional Decider Replay</h3>
+              <p id="decider-replay-help" class="help-text">Replay finished frozen entries with Perplexity Decider as separate + Decider rows.</p>
+            </div>
+            <button id="run-decider-btn" type="button" class="btn btn-gold">Run Decider Replay</button>
+          </div>
+          <p id="decider-feedback" class="feedback-text" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="hud-card" aria-labelledby="contest-progress-heading">
+        <div class="section-head">
+          <h2 id="contest-progress-heading">Contest Progress</h2>
+          <span id="contest-overall-label" class="tabular-num help-text">0% complete</span>
+        </div>
+        <progress id="contest-overall-bar" class="overall-progress" value="0" max="100" aria-label="Overall contest progress"></progress>
+        <div id="contest-rows" class="contest-rows-list"></div>
+      </section>
+
+      <section class="hud-card" aria-labelledby="contest-log-heading">
+        <h2 id="contest-log-heading">Event Log</h2>
+        <ol id="contest-event-log" class="event-log"></ol>
+      </section>
+    </section>
+
+    <section id="panel-year-by-year" class="tab-panel" role="tabpanel" aria-labelledby="tab-year-by-year" tabindex="0" hidden>
+      <div id="yby-state-box" class="state-box hidden" role="status" aria-live="polite"></div>
+
+      <section class="hud-card" aria-labelledby="results-heading">
+        <div class="section-head">
+          <div>
+            <h2 id="results-heading">Results</h2>
+            <p class="help-text">Like the video, the AIs had no internet and only saw prices up to the end of 2021.</p>
+          </div>
+          <div class="period-switch" role="group" aria-label="Results Period">
+            <span id="yby-sample-pill" class="status-pill status-warn hidden">Sample Data</span>
+            <button id="period-train-btn" type="button" class="btn btn-secondary btn-small" aria-pressed="false">Training 2017 to 2021</button>
+            <button id="period-hidden-btn" type="button" class="btn btn-gold btn-small" aria-pressed="true">Hidden 2022 to 2026</button>
+          </div>
+        </div>
+        <p class="help-text">Calmar Score is Return A Year divided by Worst Drop (raw, negative allowed). Higher is better. Worst drop is measured once a day, at 5 PM New York.</p>
+        <div class="table-wrap">
+          <table class="data-table tabular-num" id="results-table">
+            <thead>
+              <tr>
+                <th scope="col">Place</th>
+                <th scope="col">Model</th>
+                <th scope="col">$10,000 Became</th>
+                <th scope="col">Return A Year</th>
+                <th scope="col">Worst Drop</th>
+                <th scope="col">Calmar Score</th>
+                <th scope="col">Trades</th>
+                <th scope="col">Strategy</th>
+              </tr>
+            </thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="hud-card" aria-labelledby="yby-matrix-heading">
+        <div class="section-head">
+          <h2 id="yby-matrix-heading">Year By Year Returns</h2>
+          <span class="help-text">Click any year column to inspect worst drop, trades, and end balance for every AI.</span>
+        </div>
+        <div id="yby-matrix-wrap" class="table-wrap"></div>
+        <div id="yby-year-detail" class="year-detail-panel hidden" aria-live="polite"></div>
+      </section>
+
+      <section class="hud-card" aria-labelledby="chart-heading">
+        <h2 id="chart-heading">Account Balance Chart</h2>
+        <p class="help-text">Move pointer or use Left and Right arrow keys on the chart to inspect all values by date.</p>
+        <div id="chart-readout" class="chart-readout tabular-num" aria-live="polite">No chart data yet.</div>
+        <div class="chart-container">
+          <svg id="balance-chart" class="balance-chart" role="img" aria-label="Line chart of account balances"></svg>
+        </div>
+        <div id="chart-legend" class="chart-legend" aria-label="Balance Chart Legend"></div>
+        <details id="chart-table-details" class="chart-fallback">
+          <summary>View Chart Data As Table</summary>
+          <div id="chart-table-wrap" class="table-wrap"></div>
+        </details>
+      </section>
+
+      <section class="hud-card note-card" aria-labelledby="note-heading">
+        <h2 id="note-heading">Important Note</h2>
+        <p>The AI models may already know roughly what happened to Ethereum in the hidden years, so a good score is a hint, not proof.</p>
+      </section>
+    </section>
+
+    <section id="panel-strategies" class="tab-panel" role="tabpanel" aria-labelledby="tab-strategies" tabindex="0" hidden>
+      <div id="strategies-state-box" class="state-box hidden" role="status" aria-live="polite"></div>
+      <section class="hud-card" aria-labelledby="strategies-heading">
+        <div class="section-head">
+          <h2 id="strategies-heading">Frozen Strategies</h2>
+          <span id="strategies-sample-pill" class="status-pill status-warn hidden">Sample Data</span>
+        </div>
+        <div id="strategies-grid" class="strategies-grid"></div>
+      </section>
+    </section>
+
+    <section id="panel-models" class="tab-panel" role="tabpanel" aria-labelledby="tab-models" tabindex="0" hidden>
+      <div id="models-state-box" class="state-box hidden" role="status" aria-live="polite"></div>
+
+      <section class="hud-card" aria-labelledby="models-heading">
+        <div class="section-head">
+          <h2 id="models-heading">Your Models</h2>
+          <span id="models-sample-pill" class="status-pill status-warn hidden">Sample Data</span>
+        </div>
+
+        <div class="subsection">
+          <h3>Command Line Logins</h3>
+          <div class="field field-medium cli-model-setting">
+            <label for="models-chatgpt-input">ChatGPT CLI Model Name</label>
+            <input id="models-chatgpt-input" type="text" value="gpt-6-luna" placeholder="gpt-6-luna">
+          </div>
+          <div id="cli-models-list" class="model-grid" aria-live="polite"></div>
+        </div>
+
+        <div class="subsection">
+          <h3>Your Keys File (keys.env)</h3>
+          <p class="help-text">Read on demand from your PC. Keys saved on this page take priority for that provider.</p>
+          <div id="keys-env-list" class="model-grid"></div>
+        </div>
+
+        <div class="subsection">
+          <h3>NVIDIA Models File (nvidia.env)</h3>
+          <div id="nvidia-decider-box" class="decider-summary-box"></div>
+          <div id="nvidia-env-list" class="model-list"></div>
+          <div id="nvidia-warnings-box" class="warnings-box hidden"></div>
+        </div>
+
+        <div class="subsection">
+          <h3>Saved API Models</h3>
+          <p class="notice-box">Your key goes straight to the helper on this PC. This website never stores it.</p>
+          <div id="api-models-list" class="model-list" aria-live="polite"></div>
+        </div>
+
+        <div class="subsection">
+          <h3>Add Model</h3>
+          <form id="add-model-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="provider-select">Provider</label>
+              <select id="provider-select" name="provider" required></select>
+              <span id="provider-note" class="field-hint"></span>
+            </div>
+            <div class="field">
+              <label for="model-display-name">Display Name</label>
+              <input id="model-display-name" name="name" type="text" maxlength="100" required placeholder="Example: My OpenAI Model">
+            </div>
+            <div class="field">
+              <label for="model-base-url">Base URL</label>
+              <input id="model-base-url" name="base_url" type="url" required placeholder="https://api.example.com/v1">
+            </div>
+            <div class="field">
+              <label for="model-id-input">Model Name</label>
+              <div class="input-with-btn">
+                <input id="model-id-input" name="model" type="text" list="remote-model-options" required placeholder="Type exact model name">
+                <button id="load-remote-models-btn" type="button" class="btn btn-secondary">List Models</button>
+              </div>
+              <datalist id="remote-model-options"></datalist>
+            </div>
+            <div class="field">
+              <label for="model-api-key">API Key</label>
+              <input id="model-api-key" name="api_key" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste API key">
+            </div>
+            <div class="field">
+              <label for="model-max-calls">Max Calls Per Contest</label>
+              <input id="model-max-calls" name="max_calls" type="number" min="1" max="50" value="8" required>
+            </div>
+            <div class="form-actions">
+              <button id="add-model-btn" type="submit" class="btn btn-primary">Add Model</button>
+              <span id="models-feedback" class="feedback-text" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog" class="modal-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Confirm Paid API Calls</h2>
+    <p id="confirm-summary"></p>
+    <ul id="confirm-breakdown" class="plain-list"></ul>
+    <div class="dialog-actions">
+      <button id="confirm-cancel-btn" type="button" class="btn btn-secondary">Cancel</button>
+      <button id="confirm-start-btn" type="button" class="btn btn-primary">Confirm And Start</button>
+    </div>
+  </dialog>
+
+  <dialog id="code-dialog" class="modal-dialog modal-wide" aria-labelledby="code-dialog-title">
+    <div class="dialog-header">
+      <h2 id="code-dialog-title">Strategy Code</h2>
+      <button id="code-close-btn" type="button" class="btn btn-secondary">Close</button>
+    </div>
+    <p id="code-dialog-meta" class="help-text"></p>
+    <pre class="code-viewer"><code id="strategy-code-block"></code></pre>
+  </dialog>
+
+  <dialog id="replace-key-dialog" class="modal-dialog" aria-labelledby="replace-key-title">
+    <h2 id="replace-key-title">Replace API Key</h2>
+    <p id="replace-key-model-label" class="help-text"></p>
+    <form id="replace-key-form" novalidate>
+      <div class="field">
+        <label for="replace-key-input">New API Key</label>
+        <input id="replace-key-input" type="password" autocomplete="off" spellcheck="false" required placeholder="Paste new API key">
+      </div>
+      <p id="replace-key-error" class="feedback-text" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button id="replace-key-cancel" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="replace-key-save" type="submit" class="btn btn-primary">Save Key</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="api.js" defer></script>
+  <script src="demo.js" defer></script>
+  <script src="chart.js" defer></script>
+  <script src="tabs_live.js" defer></script>
+  <script src="tabs_contest.js" defer></script>
+  <script src="tabs_results.js" defer></script>
+  <script src="tabs_models.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>

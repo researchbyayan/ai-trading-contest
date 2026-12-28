@@ -1,0 +1,5 @@
+/* Public view: no controls and no key forms. */
+#panel-models,#contest-form,#decider-replay-box,#demo-toggle-link,#reconnect-btn,dialog#replace-key-dialog{display:none!important}
+[hidden]{display:none!important}
+.status-icon{display:none}
+#panel-contest .hud-card:has(#contest-form){display:none!important}
